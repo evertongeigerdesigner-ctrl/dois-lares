@@ -871,7 +871,7 @@
       setTimeout(() => $('#splash').remove(), 600);
     }, 1800);
 
-    if (local || isStaticSite || !code) {
+    if (isLocalHost && (local || !code)) {
       try {
         state = JSON.parse(localStorage.getItem(DATA_KEY) || 'null') || rotina.initial();
         $('#loginView').hidden = true;
@@ -880,7 +880,7 @@
       } catch {
         showToast('Falha ao abrir dados locais.');
       }
-    } else if (!isLocalHost) {
+    } else {
       $('#loginView').hidden = false;
       $('#appBody').hidden = true;
     }
