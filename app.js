@@ -16,6 +16,8 @@
   }
   const DATA_KEY = 'dois-lares-v2';
   const PREFS_KEY = 'dois-lares-prefs-v3';
+  const GH_TOKEN_KEY = 'dois-lares-gh-token';
+  const GH_REPO = 'evertongeigerdesigner-ctrl/dois-lares-dados';
   const AudioFX = window.DoisLaresAudio;
 
   const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(new Date());
@@ -26,6 +28,8 @@
   let state = null;
   let role = 'pai';
   let code = '';
+  let ghToken = localStorage.getItem(GH_TOKEN_KEY) || '';
+  let ghSha = null;
   let activeTab = 'home';
   let calView = 'month';
   let viewMonth = today().slice(0, 7) + '-01';
@@ -152,6 +156,67 @@
     }
   }
 
+  // GitHub Sync API (repositório privado dois-lares-dados)
+  function b64DecodeUtf8(str) {
+    const clean = str.replace(/\s+/g, '');
+    const bin = atob(clean);
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+  function b64EncodeUtf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+
+  async function ghFetchState() {
+    if (!ghToken) return null;
+    const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/agenda.json?t=${Date.now()}`, {
+      headers: {
+        Authorization: 'Bearer ' + ghToken,
+        Accept: 'application/vnd.github+json'
+      },
+      cache: 'no-store'
+    });
+    if (!r.ok) {
+      if (r.status === 401 || r.status === 403) throw Error('Token GitHub inválido ou sem permissão.');
+      throw Error('Não foi possível sincronizar com o GitHub.');
+    }
+    const data = await r.json();
+    ghSha = data.sha;
+    const parsed = JSON.parse(b64DecodeUtf8(data.content));
+    localStorage.setItem(DATA_KEY, JSON.stringify(parsed));
+    return parsed;
+  }
+
+  async function ghPushState(next, expectedVersion) {
+    const latest = await ghFetchState();
+    if ((latest?.version || 0) !== expectedVersion) {
+      state = latest;
+      renderAll();
+      throw Error('Outro celular acabou de atualizar a agenda. Os dados foram recarregados.');
+    }
+    const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/agenda.json`, {
+      method: 'PUT',
+      headers: {
+        Authorization: 'Bearer ' + ghToken,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: `Atualização (${role}) v${next.version}`,
+        content: b64EncodeUtf8(JSON.stringify(next)),
+        sha: ghSha
+      })
+    });
+    if (!r.ok) throw Error('Conflito ou falha ao salvar no GitHub. Tente novamente.');
+    const res = await r.json();
+    ghSha = res.content?.sha || ghSha;
+    localStorage.setItem(DATA_KEY, JSON.stringify(next));
+    return next;
+  }
+
   // API & Persistence
   async function request(action) {
     const r = await fetch('/api', {
@@ -168,7 +233,10 @@
     const prevEdits = JSON.parse(JSON.stringify(state?.edits || {}));
     action.version = state?.version || 0;
 
-    if (local || !code) {
+    if (ghToken && (isStaticSite || local || !code)) {
+      const next = change(state, action);
+      state = await ghPushState(next, action.version);
+    } else if (local || isStaticSite || !code) {
       const last = JSON.parse(localStorage.getItem(DATA_KEY) || 'null');
       if ((last?.version || 0) !== action.version) {
         throw Error('Recarregue antes de editar. Outra janela atualizou a agenda.');
@@ -579,6 +647,14 @@
           ? `Conectado como ${getProfiles().pai} (edição).`
           : `Conectado como ${getProfiles().mae} (edição).`;
     }
+    if ($('#ghSyncStatus')) {
+      $('#ghSyncStatus').textContent = ghToken
+        ? 'Sincronização automática ativa com o repositório privado no GitHub.'
+        : 'Cole o token do repositório privado para sincronizar entre os dois celulares.';
+      $('#ghDisconnectBtn').hidden = !ghToken;
+      $('#ghTokenInput').hidden = !!ghToken;
+      $('#ghConnectBtn').textContent = ghToken ? 'Sincronizar agora' : 'Conectar e sincronizar';
+    }
     if ($('#openLoginBtn')) $('#openLoginBtn').hidden = local || !!code;
     renderHome();
     renderCalendar();
@@ -830,6 +906,48 @@
 
     $('#logoutBtn').onclick = () => location.reload();
 
+    if ($('#ghConnectBtn')) {
+      $('#ghConnectBtn').onclick = async () => {
+        AudioFX.tap();
+        const typed = $('#ghTokenInput').value.trim();
+        if (!ghToken && !typed) {
+          showToast('Cole o token de acesso do GitHub.');
+          return;
+        }
+        if (typed) {
+          ghToken = typed;
+          localStorage.setItem(GH_TOKEN_KEY, ghToken);
+          $('#ghTokenInput').value = '';
+        }
+        try {
+          const synced = await ghFetchState();
+          if (synced) {
+            state = synced;
+            AudioFX.save();
+            renderAll();
+            showToast('Sincronizado com o GitHub!');
+          }
+        } catch (err) {
+          if (typed) {
+            ghToken = '';
+            localStorage.removeItem(GH_TOKEN_KEY);
+          }
+          AudioFX.locked();
+          showToast(err.message);
+        }
+      };
+    }
+    if ($('#ghDisconnectBtn')) {
+      $('#ghDisconnectBtn').onclick = () => {
+        AudioFX.tap();
+        ghToken = '';
+        ghSha = null;
+        localStorage.removeItem(GH_TOKEN_KEY);
+        renderAll();
+        showToast('Sincronização GitHub desconectada.');
+      };
+    }
+
     $('#authForm').onsubmit = async e => {
       e.preventDefault();
       code = $('#codeInput').value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -839,7 +957,12 @@
           const matchedRole = Object.keys(STATIC_HASHES).find(r => STATIC_HASHES[r] === h);
           if (!matchedRole) throw Error('Código inválido.');
           role = matchedRole;
-          state = JSON.parse(localStorage.getItem(DATA_KEY) || 'null') || rotina.initial();
+          if (ghToken) {
+            try { state = await ghFetchState(); } catch {}
+          }
+          if (!state) {
+            state = JSON.parse(localStorage.getItem(DATA_KEY) || 'null') || rotina.initial();
+          }
         } else {
           const x = await request();
           role = x.role;
@@ -884,7 +1007,26 @@
       $('#loginView').hidden = false;
       $('#appBody').hidden = true;
     }
-    if (!local && !isStaticSite) {
+    if (ghToken) {
+      ghFetchState().then(synced => {
+        if (synced && (!state || synced.version > state.version)) {
+          state = synced;
+          renderAll();
+        }
+      }).catch(() => {});
+      setInterval(async () => {
+        if (picking || !$('#daySheet').hidden || !$('#loginView').hidden || !ghToken) return;
+        try {
+          const synced = await ghFetchState();
+          if (synced && (!state || synced.version > state.version)) {
+            state = synced;
+            renderAll();
+            AudioFX.alert();
+            showToast('Você recebeu uma nova alteração na agenda.');
+          }
+        } catch {}
+      }, 15000);
+    } else if (!local && !isStaticSite) {
       setInterval(async () => {
         if (picking || !code || !$('#daySheet').hidden || !$('#loginView').hidden) return;
         try {

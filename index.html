@@ -272,6 +272,16 @@
             </div>
 
             <div class="settings-group">
+              <h3>Sincronização Automática (GitHub)</h3>
+              <p id="ghSyncStatus" style="font-size:12px;font-weight:700;color:var(--ink-soft)">Cole o token do repositório privado para sincronizar entre os dois celulares.</p>
+              <input id="ghTokenInput" class="input-clay" type="password" placeholder="Token GitHub (github_pat_... ou ghp_...)">
+              <div style="display:grid;grid-template-columns:1fr auto;gap:8px">
+                <button id="ghConnectBtn" class="btn-sm-3d blue" type="button">Conectar e sincronizar</button>
+                <button id="ghDisconnectBtn" class="btn-sm-3d soft" type="button" hidden>Desconectar</button>
+              </div>
+            </div>
+
+            <div class="settings-group">
               <h3>Acesso Compartilhado (2 Perfis)</h3>
               <p id="serverStatusText" style="font-size:12px;font-weight:700;color:var(--ink-soft)">Modo local ativo neste navegador.</p>
               <button id="openLoginBtn" class="btn-sm-3d blue" type="button">Conectar com código (Pai / Mãe)</button>
