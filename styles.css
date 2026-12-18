@@ -1,4 +1,4 @@
-@import url('/assets/logotipo/fonts/fonts.css');
+@import url('assets/logotipo/fonts/fonts.css');
 
 :root {
   --blue: #2454FF;
@@ -90,13 +90,13 @@ p { margin: 0; }
 }
 
 .app-shell[data-theme="manha"] .scene-bg {
-  background-image: url('/assets/cenarios/manha.jpg');
+  background-image: url('assets/cenarios/manha.jpg');
 }
 .app-shell[data-theme="tarde"] .scene-bg {
-  background-image: url('/assets/cenarios/tarde.jpg');
+  background-image: url('assets/cenarios/tarde.jpg');
 }
 .app-shell[data-theme="noite"] .scene-bg {
-  background-image: url('/assets/cenarios/noite.jpg');
+  background-image: url('assets/cenarios/noite.jpg');
 }
 
 .scene-ambient {

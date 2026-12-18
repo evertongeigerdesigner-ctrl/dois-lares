@@ -4,6 +4,16 @@
   const { iso, time, add, dow, valid, locked, base, who, change } = rotina;
   const local = location.protocol === 'file:';
   const isLocalHost = local || ['127.0.0.1', 'localhost'].includes(location.hostname);
+  const isStaticSite = location.hostname.endsWith('.github.io');
+  const STATIC_HASHES = {
+    pai: '38f4b5f9aaa75a433f177e265173569d5958597896940bfdc785574164f3dcde',
+    mae: '222e292d98107dd39a25e265173569d5958597896940bfdc785574164f3dcde'
+  };
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
   const DATA_KEY = 'dois-lares-v2';
   const PREFS_KEY = 'dois-lares-prefs-v3';
   const AudioFX = window.DoisLaresAudio;
@@ -824,9 +834,17 @@
       e.preventDefault();
       code = $('#codeInput').value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
       try {
-        const x = await request();
-        role = x.role;
-        state = x.state;
+        if (isStaticSite) {
+          const h = await sha256(code);
+          const matchedRole = Object.keys(STATIC_HASHES).find(r => STATIC_HASHES[r] === h);
+          if (!matchedRole) throw Error('Código inválido.');
+          role = matchedRole;
+          state = JSON.parse(localStorage.getItem(DATA_KEY) || 'null') || rotina.initial();
+        } else {
+          const x = await request();
+          role = x.role;
+          state = x.state;
+        }
         $('#loginWarn').textContent = '';
         $('#codeInput').value = '';
         $('#loginView').hidden = true;
@@ -853,7 +871,7 @@
       setTimeout(() => $('#splash').remove(), 600);
     }, 1800);
 
-    if (isLocalHost && (local || !code)) {
+    if (local || isStaticSite || !code) {
       try {
         state = JSON.parse(localStorage.getItem(DATA_KEY) || 'null') || rotina.initial();
         $('#loginView').hidden = true;
@@ -866,7 +884,7 @@
       $('#loginView').hidden = false;
       $('#appBody').hidden = true;
     }
-    if (!local) {
+    if (!local && !isStaticSite) {
       setInterval(async () => {
         if (picking || !code || !$('#daySheet').hidden || !$('#loginView').hidden) return;
         try {
@@ -882,7 +900,7 @@
     }
 
     if ('serviceWorker' in navigator && !local) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   }
 

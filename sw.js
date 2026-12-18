@@ -1,12 +1,12 @@
 const CACHE = 'dois-lares-v3-shell';
 const ASSETS = [
-  '/',
-  '/index.html',
-  '/styles.css',
-  '/rotina.js',
-  '/audio.js',
-  '/app.js',
-  '/manifest.webmanifest'
+  './',
+  './index.html',
+  './styles.css',
+  './rotina.js',
+  './audio.js',
+  './app.js',
+  './manifest.webmanifest'
 ];
 
 self.addEventListener('install', e => {
