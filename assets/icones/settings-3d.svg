@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="gear" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C89BFF"/>
+      <stop offset="100%" stop-color="#7B3FD0"/>
+    </linearGradient>
+    <filter id="gsh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="2.5" flood-color="#7034BD" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <g filter="url(#gsh)">
+    <path d="M27.5 9 H36.5 L38 15.2 A17.5 17.5 0 0 1 42.7 17.1 L48.2 13.7 L54.5 20 L51.1 25.5 A17.5 17.5 0 0 1 53 30.2 L59 31.7 V40.7 L53 42.2 A17.5 17.5 0 0 1 51.1 46.9 L54.5 52.4 L48.2 58.7 L42.7 55.3 A17.5 17.5 0 0 1 38 57.2 L36.5 63.2 H27.5 L26 57.2 A17.5 17.5 0 0 1 21.3 55.3 L15.8 58.7 L9.5 52.4 L12.9 46.9 A17.5 17.5 0 0 1 11 42.2 L5 40.7 V31.7 L11 30.2 A17.5 17.5 0 0 1 12.9 25.5 L9.5 20 L15.8 13.7 L21.3 17.1 A17.5 17.5 0 0 1 26 15.2 Z" fill="url(#gear)" transform="translate(0 -4)"/>
+    <circle cx="32" cy="32" r="9.5" fill="#FFF4EC"/>
+  </g>
+</svg>

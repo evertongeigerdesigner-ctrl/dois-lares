@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C694FF"/>
+      <stop offset="100%" stop-color="#8B4CE0"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFAF6"/>
+      <stop offset="100%" stop-color="#F2E4DC"/>
+    </linearGradient>
+    <filter id="csh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="2.5" flood-color="#7034BD" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <g filter="url(#csh)">
+    <rect x="10" y="14" width="44" height="40" rx="11" fill="url(#body)"/>
+    <path d="M10 25 A11 11 0 0 1 21 14 H43 A11 11 0 0 1 54 25 V27 H10 Z" fill="url(#top)"/>
+    <rect x="20" y="9" width="5" height="10" rx="2.5" fill="#7034BD"/>
+    <rect x="39" y="9" width="5" height="10" rx="2.5" fill="#7034BD"/>
+    <rect x="17" y="33" width="7" height="6" rx="2" fill="#B99BF2"/>
+    <rect x="28.5" y="33" width="7" height="6" rx="2" fill="#B99BF2"/>
+    <rect x="40" y="33" width="7" height="6" rx="2" fill="#B99BF2"/>
+    <rect x="17" y="43" width="7" height="6" rx="2" fill="#B99BF2"/>
+    <rect x="28.5" y="43" width="7" height="6" rx="2" fill="#B99BF2"/>
+    <path d="M40 43 H47 L40 49 Z" fill="#A56BE8"/>
+  </g>
+</svg>

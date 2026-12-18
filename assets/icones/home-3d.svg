@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6192FF"/>
+      <stop offset="100%" stop-color="#2454FF"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3F6FFF"/>
+      <stop offset="100%" stop-color="#1724A8"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="2.5" flood-color="#1724A8" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <g filter="url(#sh)">
+    <path d="M14 29 L32 13 L50 29 V50 A5 5 0 0 1 45 55 H19 A5 5 0 0 1 14 50 Z" fill="url(#wall)"/>
+    <path d="M8 31 L32 10 L56 31" fill="none" stroke="url(#roof)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M26 55 V40 A6 6 0 0 1 38 40 V55 Z" fill="#FFF4EC"/>
+  </g>
+</svg>

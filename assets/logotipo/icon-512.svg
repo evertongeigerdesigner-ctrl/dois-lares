@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2454FF"/>
+      <stop offset="100%" stop-color="#A56BE8"/>
+    </linearGradient>
+    <linearGradient id="houseL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5B8BFF"/>
+      <stop offset="100%" stop-color="#1724A8"/>
+    </linearGradient>
+    <linearGradient id="houseR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CFA5FF"/>
+      <stop offset="100%" stop-color="#7034BD"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFB4CE"/>
+      <stop offset="100%" stop-color="#FF5F96"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="118" fill="url(#bg)"/>
+  <path d="M256 144 C256 144 198 104 198 70 A32 32 0 0 1 256 54 A32 32 0 0 1 314 70 C314 104 256 144 256 144Z" fill="url(#heart)"/>
+  <path d="M80 256 L192 160 L304 256 V396 H80 Z" fill="url(#houseL)" stroke="#FFFAF6" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M208 256 L320 160 L432 256 V396 H208 Z" fill="url(#houseR)" stroke="#FFFAF6" stroke-width="10" stroke-linejoin="round"/>
+  <rect x="230" y="304" width="52" height="92" rx="26" fill="#FFF4EC"/>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "name": "dois-lares",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Dois Lares • Murilo e Lara — Aplicativo familiar de guarda compartilhada",
+  "main": "servidor.cjs",
+  "scripts": {
+    "start": "node servidor.cjs",
+    "test": "node teste.cjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

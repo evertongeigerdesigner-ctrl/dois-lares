@@ -1,0 +1,19 @@
+DOIS LARES 3 | Projeto para abrir como pasta no Antigravity
+
+Escolha um modo antes de cadastrar sua rotina. Os dois modos guardam agendas independentes. A versão 1 permanece separada.
+
+1. Uso pessoal
+Extraia a pasta inteira. Abra index.html no navegador. Mantenha os demais arquivos na mesma pasta. Os ajustes ficam no mesmo navegador e local. Use Salvar cópia antes de limpar o navegador ou mudar o arquivo. Para restaurar em outro computador use Restaurar cópia. Guarde os arquivos em local privado. Para enviar somente a escala do mês sem anotações, use Imprimir ou salvar PDF.
+
+2. Acesso com dois perfis
+Requer Node.js (testado na versão 24). No Windows abra Iniciar.bat ou execute node servidor.cjs no terminal da pasta. Mantenha o terminal aberto. Abra http://127.0.0.1:4173 no computador do servidor. Cole o código do pai para editar. O código da mãe permite consultar a escala e as observações. Os códigos aparecem no terminal a cada inicialização. Mantenha o código de edição em segredo. Recarregar pede o código novamente. Feche a janela após usar.
+
+Para uso em aparelhos diferentes, o servidor precisa de hospedagem privada com HTTPS, armazenamento persistente e proxy para a porta local 4173. O endereço 127.0.0.1 funciona apenas no próprio computador. Não publique a pasta de dados nem os códigos. O projeto não foi hospedado. Os dados ficam em .dois-lares-v2 na pasta pessoal da conta do servidor. Para recuperação, com o servidor parado, guarde uma cópia do agenda.json atual e substitua-o por uma cópia confiável da versão 2 da mesma rotina. O arquivo acessos.json contém os códigos. Para trocar ambos, renomeie esse arquivo com o servidor parado e inicie novamente.
+
+Como preencher
+A agenda nova começa com 18 a 20/12/2026 com a mãe e 25 a 27/12 com o pai. A escala 2-2-3 segue automaticamente. Uma agenda existente no servidor continua com sua configuração anterior.
+Use Marcar datas, toque em quantos dias desejar (até 250 por vez) e escolha Com o pai, Com a mãe ou Voltar à rotina. As notas são preservadas nesse modo. Toque novamente para desmarcar uma data. O botão Cancelar seleção descarta a seleção antes de salvar.
+O dia indica o pernoite. Em dias de escola, quem ficou na noite anterior leva e quem fica nessa noite busca. A troca de quinta pode mudar quem leva na sexta. A troca de segunda não altera quem leva na segunda de manhã. A agenda pressupõe aula em dias úteis. Combine horários de feriados à parte.
+Toque em uma data de segunda a quinta para ajustar. Voltar à rotina remove a exceção e a observação apenas dessa data.
+
+Testes da regra de calendário: node teste.cjs

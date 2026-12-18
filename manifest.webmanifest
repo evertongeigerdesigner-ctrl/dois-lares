@@ -1,0 +1,25 @@
+{
+  "name": "Dois Lares • Murilo e Lara",
+  "short_name": "Dois Lares",
+  "description": "Aplicativo familiar de guarda compartilhada para Murilo e Lara.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF4EC",
+  "theme_color": "#2454FF",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/assets/logotipo/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/logotipo/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+node_modules/
+.dois-lares-v2/
+acessos.json
+agenda.json
+*.tmp
+*.log
+.DS_Store
+Thumbs.db

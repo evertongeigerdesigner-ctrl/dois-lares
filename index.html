@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#2454FF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Dois Lares • Murilo e Lara</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="assets/logotipo/icon-192.svg">
+  <link rel="apple-touch-icon" href="assets/logotipo/icon-192.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Splash Screen (máx. 2.5s na abertura) -->
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="splash-logo-wrap">
+      <img src="assets/logotipo/logo-oficial.png" alt="Dois Lares" class="splash-logo">
+      <span class="splash-heart-glow" aria-hidden="true"></span>
+    </div>
+    <div class="splash-sub">Murilo e Lara</div>
+    <div class="splash-kids">
+      <img src="assets/personagens/murilo.png" alt="Murilo">
+      <img src="assets/personagens/lara.png" alt="Lara" class="lara-img">
+    </div>
+  </div>
+
+  <!-- Toasts & Alertas Flutuantes -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- App Mobile Shell -->
+  <div id="appShell" class="app-shell" data-theme="manha">
+    <div class="scene-bg" aria-hidden="true"></div>
+    <div class="scene-ambient" aria-hidden="true">
+      <div class="sun-glow"></div>
+      <div class="night-stars">
+        <span class="star-dot" style="top:8%;left:18%;animation-delay:0s"></span>
+        <span class="star-dot" style="top:14%;left:72%;animation-delay:0.8s"></span>
+        <span class="star-dot" style="top:22%;left:85%;animation-delay:1.5s"></span>
+        <span class="star-dot" style="top:6%;left:48%;animation-delay:2.1s"></span>
+      </div>
+    </div>
+
+    <!-- Cabeçalho Superior -->
+    <header class="top-header">
+      <h1 class="brand-logo-wrap">
+        <img src="assets/logotipo/logo-oficial.png" alt="Dois Lares" class="official-logo">
+      </h1>
+      <p id="brandSub" class="brand-sub">Murilo e Lara</p>
+    </header>
+
+    <!-- Personagens 3D Interativos -->
+    <div id="charactersStage" class="characters-stage">
+      <div id="charMurilo" class="char-box murilo" role="button" tabindex="0" aria-label="Murilo">
+        <div id="bubbleMurilo" class="char-bubble">Oi! Tudo bem?</div>
+        <img src="assets/personagens/murilo.png" alt="Murilo">
+      </div>
+      <div id="charLara" class="char-box lara" role="button" tabindex="0" aria-label="Lara">
+        <div id="bubbleLara" class="char-bubble">Ebaaa!</div>
+        <img src="assets/personagens/lara.png" alt="Lara">
+      </div>
+    </div>
+
+    <!-- Card Principal Claymorphic -->
+    <main class="main-content">
+      <div class="clay-card">
+        <!-- Tela de Login (quando servidor ativo) -->
+        <section id="loginView" class="login-box" hidden>
+          <h2>Acessar a agenda</h2>
+          <p style="font-size:13px;color:var(--ink-soft);font-weight:700">
+            Digite seu código familiar para visualizar ou gerenciar a rotina.
+          </p>
+          <form id="authForm" style="display:flex;flex-direction:column;gap:10px">
+            <input id="codeInput" class="input-clay" type="password" placeholder="Código de acesso" required>
+            <button class="btn-3d blue" type="submit">Entrar na agenda</button>
+          </form>
+          <p id="loginWarn" style="font-size:13px;color:#B82757;font-weight:800"></p>
+        </section>
+
+        <!-- Conteúdo Autenticado / Local -->
+        <div id="appBody" hidden style="display:flex;flex-direction:column;gap:12px">
+          <!-- ABA INÍCIO -->
+          <section id="tab-home" class="tab-screen active">
+            <div class="home-hero">
+              <p id="heroDate" class="hero-date"></p>
+              <h2 id="heroStatus" class="hero-status"></h2>
+              <p id="heroSchool" class="hero-school"></p>
+            </div>
+
+            <div id="weekStripWrap" class="week-strip-wrap">
+              <div class="week-strip-head">
+                <span id="weekStripLabel" class="week-strip-label">Esta semana</span>
+                <div class="week-nav-mini">
+                  <button id="weekPrev" class="mini-arrow" type="button" aria-label="Semana anterior">❮</button>
+                  <button id="weekNext" class="mini-arrow" type="button" aria-label="Próxima semana">❯</button>
+                </div>
+              </div>
+              <div id="weekGrid" class="week-grid"></div>
+            </div>
+
+            <button id="nextExchangeCard" class="next-exchange-card" type="button">
+              <img src="assets/icones/calendar-3d.svg" alt="">
+              <span class="next-divider"></span>
+              <span class="next-info">
+                <small>Próxima troca</small>
+                <strong id="nextExchangeText">Carregando...</strong>
+              </span>
+              <span class="next-arrow">→</span>
+            </button>
+
+            <button id="homeMarkBtn" class="btn-3d blue" type="button">+ Marcar datas</button>
+          </section>
+
+          <!-- ABA CALENDÁRIO -->
+          <section id="tab-calendar" class="tab-screen">
+            <div class="cal-header-row">
+              <h2>Calendário</h2>
+              <div style="display:flex;gap:6px">
+                <button id="undoBtn" class="pill-sm" type="button" hidden>↶ Desfazer</button>
+                <button id="pickToggleBtn" class="pill-sm" type="button">+ Selecionar</button>
+              </div>
+            </div>
+
+            <div class="segmented" role="tablist">
+              <button class="seg-btn active" data-calview="month" type="button">Mês</button>
+              <button class="seg-btn" data-calview="week" type="button">Semana</button>
+              <button class="seg-btn" data-calview="year" type="button">Ano</button>
+              <button class="seg-btn" data-calview="stats" type="button">Resumo</button>
+            </div>
+
+            <!-- Sub-view Mensal / Semanal -->
+            <div id="calPeriodWrap" style="display:flex;flex-direction:column;gap:10px">
+              <div class="cal-month-nav">
+                <span id="calMonthTitle" class="cal-month-title"></span>
+                <div class="cal-nav-btns">
+                  <button id="calTodayBtn" class="pill-sm" type="button">Hoje</button>
+                  <button id="calPrevBtn" class="pill-sm" type="button" aria-label="Anterior">❮</button>
+                  <button id="calNextBtn" class="pill-sm" type="button" aria-label="Próximo">❯</button>
+                </div>
+              </div>
+
+              <div class="cal-weekdays">
+                <span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span>
+              </div>
+              <div id="calGrid" class="cal-grid"></div>
+
+              <div class="cal-legend">
+                <span class="legend-item"><i class="legend-dot" style="background:var(--blue)"></i> <span class="lbl-pai">Pai</span></span>
+                <span class="legend-item"><i class="legend-dot" style="background:var(--lilac)"></i> <span class="lbl-mae">Mãe</span></span>
+                <span class="legend-item"><i class="legend-dot" style="background:var(--yellow)"></i> Especial</span>
+                <span class="legend-item">🔒 Protegido</span>
+              </div>
+            </div>
+
+            <!-- Barra Flutuante de Seleção Múltipla -->
+            <div id="batchBar" class="batch-bar" hidden>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong id="batchCount" style="font-size:13px">0 dia(s) selecionado(s)</strong>
+                <button id="batchCancel" class="pill-sm" type="button">Cancelar</button>
+              </div>
+              <div class="batch-actions">
+                <button id="batchPai" class="btn-sm-3d blue" type="button">Com o pai</button>
+                <button id="batchMae" class="btn-sm-3d lilac" type="button">Com a mãe</button>
+                <button id="batchBase" class="btn-sm-3d soft" type="button" style="grid-column:span 2">Voltar à rotina original</button>
+              </div>
+            </div>
+
+            <!-- Sub-view Anual -->
+            <div id="calYearWrap" hidden style="display:flex;flex-direction:column;gap:10px">
+              <div class="cal-month-nav">
+                <span id="calYearTitle" class="cal-month-title">2026</span>
+                <div class="cal-nav-btns">
+                  <button id="yearPrevBtn" class="pill-sm" type="button">❮</button>
+                  <button id="yearNextBtn" class="pill-sm" type="button">❯</button>
+                </div>
+              </div>
+              <div id="annualGrid" class="annual-grid"></div>
+            </div>
+
+            <!-- Sub-view Resumo & Indicadores -->
+            <div id="calStatsWrap" hidden style="display:flex;flex-direction:column;gap:10px">
+              <div class="stats-cards">
+                <div class="stat-box">
+                  <small class="lbl-pai">Noites com o Pai (Mês)</small>
+                  <strong id="statMonthP" style="color:var(--blue)">0</strong>
+                </div>
+                <div class="stat-box">
+                  <small class="lbl-mae">Noites com a Mãe (Mês)</small>
+                  <strong id="statMonthM" style="color:var(--purple)">0</strong>
+                </div>
+              </div>
+
+              <div class="list-card">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800">
+                  <span>Convivência no mês</span>
+                  <span id="statMonthPct">50% / 50%</span>
+                </div>
+                <div class="bar-track">
+                  <div id="barMonthP" class="bar-fill-p" style="width:50%"></div>
+                  <div id="barMonthM" class="bar-fill-m" style="width:50%"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-top:6px">
+                  <span>Convivência no ano</span>
+                  <span id="statYearPct">50% / 50%</span>
+                </div>
+                <div class="bar-track">
+                  <div id="barYearP" class="bar-fill-p" style="width:50%"></div>
+                  <div id="barYearM" class="bar-fill-m" style="width:50%"></div>
+                </div>
+              </div>
+
+              <div class="list-card">
+                <strong style="font-size:13px">Próximos finais de semana</strong>
+                <div id="upcomingWeekendsList" style="display:flex;flex-direction:column;gap:6px"></div>
+              </div>
+
+              <div class="list-card">
+                <strong style="font-size:13px">Histórico de alterações e datas especiais</strong>
+                <div id="historyList" style="display:flex;flex-direction:column;gap:6px"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ABA AJUSTES -->
+          <section id="tab-settings" class="tab-screen">
+            <h2 style="font-size:20px;color:var(--blue-deep)">Ajustes da Família</h2>
+
+            <!-- Solicitações pendentes (para o Pai aprovar) -->
+            <div id="requestsBox" class="settings-group" hidden>
+              <h3>Solicitações da Mãe</h3>
+              <div id="requestsList" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+
+            <div class="settings-group">
+              <h3>Nomes e Perfis</h3>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <label style="font-size:11px;font-weight:800">Pai<input id="namePai" class="input-clay" maxlength="24"></label>
+                <label style="font-size:11px;font-weight:800">Mãe<input id="nameMae" class="input-clay" maxlength="24"></label>
+                <label style="font-size:11px;font-weight:800">Filho 1<input id="nameFilho1" class="input-clay" maxlength="24"></label>
+                <label style="font-size:11px;font-weight:800">Filho 2<input id="nameFilho2" class="input-clay" maxlength="24"></label>
+              </div>
+              <button id="saveProfilesBtn" class="btn-sm-3d blue" type="button">Salvar nomes</button>
+            </div>
+
+            <div class="settings-group">
+              <h3>Aparência e Cenário</h3>
+              <select id="themeSelect" class="input-clay">
+                <option value="auto">Automático (conforme horário)</option>
+                <option value="manha">Modo claro (Manhã)</option>
+                <option value="tarde">Tarde acolhedora</option>
+                <option value="noite">Modo noturno</option>
+              </select>
+              <label class="field-row"><span>Sons delicados</span><input id="toggleSound" class="toggle-switch" type="checkbox" checked></label>
+              <label class="field-row"><span>Vibração tátil</span><input id="toggleHaptics" class="toggle-switch" type="checkbox" checked></label>
+              <label class="field-row"><span>Animações suaves</span><input id="toggleAnim" class="toggle-switch" type="checkbox" checked></label>
+            </div>
+
+            <div class="settings-group">
+              <h3>Notificações e Lembretes</h3>
+              <label class="field-row"><span>Ativar lembretes</span><input id="toggleNotif" class="toggle-switch" type="checkbox"></label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <label style="font-size:11px;font-weight:800">Horário<input id="notifTime" class="input-clay" type="time" value="08:00"></label>
+                <label style="font-size:11px;font-weight:800">Antecedência
+                  <select id="notifLead" class="input-clay">
+                    <option value="0">No dia</option>
+                    <option value="1">1 dia antes</option>
+                  </select>
+                </label>
+              </div>
+              <button id="testNotifBtn" class="btn-sm-3d soft" type="button">Testar notificação</button>
+            </div>
+
+            <div class="settings-group">
+              <h3>Acesso Compartilhado (2 Perfis)</h3>
+              <p id="serverStatusText" style="font-size:12px;font-weight:700;color:var(--ink-soft)">Modo local ativo neste navegador.</p>
+              <button id="openLoginBtn" class="btn-sm-3d blue" type="button">Conectar com código (Pai / Mãe)</button>
+            </div>
+
+            <div class="settings-group">
+              <h3>Dados e Compartilhamento</h3>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <button id="printPdfBtn" class="btn-sm-3d soft" type="button">Imprimir / PDF</button>
+                <button id="shareBtn" class="btn-sm-3d soft" type="button">Compartilhar</button>
+                <button id="backupBtn" class="btn-sm-3d blue" type="button">Salvar cópia</button>
+                <button id="restoreBtn" class="btn-sm-3d lilac" type="button">Restaurar cópia</button>
+              </div>
+              <input id="restoreFile" type="file" accept=".json" hidden>
+              <button id="logoutBtn" class="btn-sm-3d danger" type="button" hidden>Sair da conta</button>
+            </div>
+          </section>
+
+          <!-- Menu Inferior Animado -->
+          <nav id="bottomNav" class="bottom-nav" aria-label="Navegação principal">
+            <div id="navIndicator" class="nav-indicator"></div>
+            <button class="nav-item active" data-tab="home" type="button">
+              <img src="assets/icones/home-3d.svg" alt="">
+              <span>Início</span>
+            </button>
+            <button class="nav-item" data-tab="calendar" type="button">
+              <img src="assets/icones/calendar-3d.svg" alt="">
+              <span>Calendário</span>
+            </button>
+            <button class="nav-item" data-tab="settings" type="button">
+              <img src="assets/icones/settings-3d.svg" alt="">
+              <span>Ajustes</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Painel Inferior de Detalhes da Data -->
+  <div id="daySheet" class="sheet-backdrop" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-head">
+        <h2 id="sheetTitle" style="font-size:20px;color:var(--blue-deep)"></h2>
+        <button id="sheetClose" class="icon-pill-btn" type="button" aria-label="Fechar">✕</button>
+      </div>
+
+      <div id="sheetInfoBox" class="sheet-info-box"></div>
+      <p id="sheetNoteReadonly" style="font-size:13px;font-weight:700;color:var(--purple)" hidden></p>
+
+      <form id="sheetForm" style="display:flex;flex-direction:column;gap:10px">
+        <label style="font-size:12px;font-weight:800">
+          Responsável pelo pernoite
+          <select id="sheetWho" class="input-clay">
+            <option value="P">Pai</option>
+            <option value="M">Mãe</option>
+          </select>
+        </label>
+        <label style="font-size:12px;font-weight:800">
+          Observação
+          <input id="sheetNote" class="input-clay" maxlength="180" placeholder="Ex: Buscar às 17h">
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button id="sheetSaveBtn" class="btn-3d blue" type="submit" style="font-size:15px;padding:12px">Salvar</button>
+          <button id="sheetResetBtn" class="btn-3d soft" type="button" style="font-size:14px;padding:12px">Voltar rotina</button>
+        </div>
+      </form>
+
+      <div id="specialBox" style="border-top:1px solid rgba(112,52,189,0.12);padding-top:10px;display:flex;flex-direction:column;gap:8px">
+        <strong style="font-size:12px;color:var(--ink-soft)">Marcar data especial (feriado / férias)</strong>
+        <div style="display:flex;gap:6px">
+          <input id="specialLabel" class="input-clay" maxlength="60" placeholder="Ex: Férias escolares">
+          <select id="specialKind" class="input-clay" style="width:120px">
+            <option value="feriado">Feriado</option>
+            <option value="ferias">Férias</option>
+            <option value="especial">Especial</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button id="specialSaveBtn" class="btn-sm-3d lilac" type="button" style="flex:1">Salvar data especial</button>
+          <button id="specialDelBtn" class="btn-sm-3d soft" type="button">Remover</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Personalizado de Confirmação -->
+  <div id="confirmModal" class="sheet-backdrop" hidden style="align-items:center">
+    <div class="sheet-panel" style="border-radius:28px;max-width:360px;text-align:center">
+      <img src="assets/logotipo/heart-3d.svg" alt="" style="width:42px;height:42px;margin:0 auto">
+      <h3 id="confirmTitle" style="font-size:18px;color:var(--blue-deep)">Confirmar</h3>
+      <p id="confirmMsg" style="font-size:14px;font-weight:700;color:var(--ink-soft)"></p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+        <button id="confirmNo" class="btn-sm-3d soft" type="button">Cancelar</button>
+        <button id="confirmYes" class="btn-sm-3d blue" type="button">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="rotina.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
